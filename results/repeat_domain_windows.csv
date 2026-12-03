@@ -1,7 +1,0 @@
-isoform,window_2n4r,window_in_isoform,window_length,lost_from_inside_2n4r,lost_length,source
-0N3R,244-372,186-283,98,275-305,31,"Diez et al. 2022, Int J Mol Sci 23:3495 (TauRD, aa 244-372, net charge at pH 7.0 = +10.4, K_D = 0.54 uM)"
-1N3R,244-372,215-312,98,275-305,31,"Diez et al. 2022, Int J Mol Sci 23:3495 (TauRD, aa 244-372, net charge at pH 7.0 = +10.4, K_D = 0.54 uM)"
-2N3R,244-372,244-341,98,275-305,31,"Diez et al. 2022, Int J Mol Sci 23:3495 (TauRD, aa 244-372, net charge at pH 7.0 = +10.4, K_D = 0.54 uM)"
-0N4R,244-372,186-314,129,none,0,"Diez et al. 2022, Int J Mol Sci 23:3495 (TauRD, aa 244-372, net charge at pH 7.0 = +10.4, K_D = 0.54 uM)"
-1N4R,244-372,215-343,129,none,0,"Diez et al. 2022, Int J Mol Sci 23:3495 (TauRD, aa 244-372, net charge at pH 7.0 = +10.4, K_D = 0.54 uM)"
-2N4R,244-372,244-372,129,none,0,"Diez et al. 2022, Int J Mol Sci 23:3495 (TauRD, aa 244-372, net charge at pH 7.0 = +10.4, K_D = 0.54 uM)"

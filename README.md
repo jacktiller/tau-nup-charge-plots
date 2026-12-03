@@ -1,52 +1,19 @@
-# Tau and Nup98 charge profiles
+# Tau and Nup98 charge profile
 
-Charge profiles and sequence charge decoration (SCD) for the six human central-nervous-system tau isoforms and for the Nup98 FG domain. The scripts assign a per-residue electrostatic charge, apply literature-defined phosphorylation, aspartate-substitution, and acetylation states, and plot both whole-sequence statistics and an 8-residue sliding window. The tables in `results/` and the plots in `figures/` support Jack Tiller's ISP 2026 poster.
+A small example of the sliding-window electrostatic charge profile from Jack Tiller's ISP 2026 poster. The script plots human 1N4R tau (UniProt P10636-7) above the Nup98 FG domain (P52948, residues 1-498). Both panels sum the charge in each 8-residue window and draw that sum at the window center. Marker rows show the unmodified sequence, KXGS phosphorylation, the twelve PAD12 aspartate substitutions, and the two sets together.
 
-Sequences are UniProt P10636 (MAPT) isoforms P10636-2, P10636-4, P10636-5, P10636-6, P10636-7, and P10636-8 (0N3R, 1N3R, 2N3R, 0N4R, 1N4R, and 2N4R), plus the Nup98-Nup96 precursor P52948. The FG-domain slice is residues 1-498. Sites are numbered on 2N4R (441 residues) and mapped into the shorter isoforms by an alignment that is checked by reconstructing each isoform from 2N4R.
+The charge model is Asp and Glu = -1, Lys and Arg = +1, His = +0.1, a phosphate = -1.5, and an aspartate substitution = -1.0.
 
-The base charge model is Asp/Glu = -1, Lys/Arg = +1, His = +0.1, and every other residue = 0. Chain termini are excluded from that model. A phosphate is -1.5 (with a -2.0 sensitivity), an aspartate substitution is -1.0, and an acetyl-lysine is 0 (the lysine +1 is removed). `scripts/validate_charge_model.py` compares the unmodified model with the five net charges Diez et al. (2022) publish at pH 7.0. The worst error on that comparison is 0.20 charge units.
+## Why this is custom code
 
-## Why the charge profiles are custom code
+EMBOSS `charge` can draw a basic sliding-window profile of an unmodified protein. Diez et al. (2022) used that program for Figure 1B, with a window of 8 residues, the charges inside each window summed, and the sum plotted at the window center. This example follows that window.
 
-EMBOSS `charge` can draw a basic sliding-window charge profile of an unmodified protein sequence. Diez et al. (2022) used that program for Figure 1B, with a window of 8 residues, the charges inside each window summed, and the sum plotted at the window center. The sliding-window figures here use that same window size and the same placement of the sum.
+Two criteria on the poster are outside what EMBOSS `charge` accepts, so the profile is computed in `scripts/poster_charge_profile.py`.
 
-Two criteria in this analysis are outside what EMBOSS `charge` accepts, so the profiles are computed in `scripts/make_sliding_window.py` and `scripts/region_charges.py`.
+1. EMBOSS `charge` accepts only the twenty standard amino acids. A phosphate, an aspartate substitution, or an acetyl-lysine needs a charge written onto one chosen residue, which EMBOSS `charge` does not provide. The KXGS, PAD12, and combined rows use those assignments.
+2. EMBOSS `Eamino.dat` assigns histidine +0.5. This example assigns histidine +0.1. That value reproduces the five net charges Diez et al. publish at pH 7.0 (worst error 0.20 charge units). Histidine at +0.5 misses the same five values (worst error 5.00).
 
-1. EMBOSS `charge` accepts only the twenty standard amino acids. It cannot assign a modified charge to a phosphoserine, an acetyl-lysine, or an aspartate substitution. Four of the five sequence states in the SCD run therefore cannot be drawn with EMBOSS.
-2. EMBOSS `Eamino.dat` assigns histidine a charge of +0.5. This analysis assigns histidine +0.1 in every plot and table. That value reproduces the five published net charges (worst error 0.20). Histidine at +0.5 does not (worst error 5.00 on the same five constructs). Window shapes can be compared with Figure 1B. Absolute values use the +0.1 histidine convention throughout. The two conventions differ by 0.4 per histidine, which is up to 4.8 charge units on full-length 2N4R and up to 0.8 inside one 8-residue window.
-
-SCD, the shuffled-charge null model, kappa, FCR, and NCPR are separate calculations in `scripts/scd_core.py` and `scripts/patterning_metrics.py`.
-
-## What the scripts compute
-
-SCD follows Sawle and Ghosh (2015): a pairwise sum of charge products weighted by the square root of sequence separation. Each sequence is also scored against 2,000 shuffles of its own charge array (seed 0). The z-score compares the observed SCD with that null, so isoforms of different lengths can be compared. Kappa, the fraction of charged residues (FCR), and the net charge per residue (NCPR) follow Das and Pappu (2013) and use integer charge classes (histidine counted as uncharged, a phosphate counted as -1).
-
-The SCD matrix (`scripts/run_analysis2.py`) crosses six isoforms, five states, and four charge conditions. The five states, in 2N4R numbering, are:
-
-| State | Sites | Charge change |
-| --- | --- | --- |
-| `unmodified` | none | none |
-| `physiological_P` | S262, S324, and S356 | phosphate, -1.5 each |
-| `pad12` | T181, S202, T205, T212, S214, T217, T231, S235, S396, S400, T403, and S404 | aspartate substitution, -1.0 each |
-| `k174ac` | K174 | acetylation, +1 to 0 |
-| `pad12_k174ac` | the twelve PAD12 sites plus K174 | both of the above |
-
-S293, the KXGS serine in repeat R2, is recorded and then left out of `physiological_P`, because R2 is absent from the three 3R isoforms. The repeat-domain window is 2N4R residues 244-372, the TauRD construct of Diez et al., mapped separately into each isoform. Net charge inside that window and outside it are both reported.
-
-The regional figure pipeline uses four states: `unmodified`, `kxgs` (S262, S293, S324, and S356, so 3R isoforms keep three sites), `pad12`, and `pad12_kxgs`. A fifth state, `kxgs_matched3`, holds the site count at three in every isoform and is written to the workbook only. The chain is partitioned into the binding domain (244-372), the immediate flanks (151-243 and 373-400), and the distal sequence (1-150 and 401-441).
-
-## Repository layout
-
-| Path | Contents |
-| --- | --- |
-| `data/` | FASTA files for the six tau isoforms and for P52948, plus `sequence_provenance.json` |
-| `scripts/` | Charge model, isoform mapping, SCD, regional charges, and figure code |
-| `results/` | CSV and XLSX tables, `charge_model_validation.json`, `methods_note.txt`, and `run_provenance.json` |
-| `figures/` | PNG and PDF plots already produced by the scripts |
-
-`results/methods_note.txt` is the plain-text methods note written by `run_analysis2.py`. It names the papers the calculations rely on.
-
-## Reproduce
+## Run the example
 
 Python 3.10 or newer. From the repository root:
 
@@ -54,31 +21,36 @@ Python 3.10 or newer. From the repository root:
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-
-python scripts/tau_isoforms.py
-python scripts/validate_charge_model.py
-python scripts/charge_model2.py
-python scripts/scd_core.py
-python scripts/patterning_metrics.py
-python scripts/palette_run2.py
-python scripts/nonkxgs_sites.py
-python scripts/run_analysis2.py
-python scripts/make_figures2.py
-python scripts/region_charges.py
-python scripts/make_sliding_window.py
-python scripts/make_poster_script.py
+python scripts/poster_charge_profile.py
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate`. Run each script as `python scripts/<name>.py` from the repository root so Python can import the neighboring modules.
+On Windows, activate the environment with `.venv\Scripts\activate`.
 
-The FASTA files in `data/` are the sequences the scripts load. Each file is checked against its expected length: 0N3R 352, 1N3R 381, 2N3R 410, 0N4R 383, 1N4R 412, 2N4R 441, and P52948 1,817. UniProt is contacted only when a FASTA file is missing.
+The script reads:
 
-`run_analysis2.py` rewrites the SCD tables, the methods note, and `run_provenance.json`. It is the long step: every isoform, state, and condition is scored against 2,000 shuffles. `make_figures2.py` reads `results/scd_run2_results.csv` and rewrites the SCD bar figures (PNG and PDF). `region_charges.py` rewrites `region_charge_3panel`, `region_charge_2panel`, `region_charges.csv`, and `region_charges.xlsx`. `make_sliding_window.py` rewrites `poster_charge_map_1N4R` only. The other sliding-window figures in `figures/` (`sliding_window_<isoform>`, `sliding_window_Nup98FG`, and `poster_charge_map_1N3R`) are the committed outputs of functions that remain in that script. `make_poster_script.py` writes `POSTER_SCRIPT.docx` at the repository root, a speaking script for the poster. `nonkxgs_sites.py` prints a reference list of non-KXGS phosphosites inside residues 244-372. The list is reference only, and no modeled state includes those sites.
+- `data/tau_1N4R_P10636-7.fasta` (412 residues)
+- `data/nup98_P52948.fasta`, using residues 1-498
 
-An optional regression compares `unmodified` and `k174ac` with the earlier private table `scd_results_full.csv`. Place that file at `results/scd_results_full.csv`, or leave it at `../scd_full_run/results/scd_results_full.csv`, to run the comparison. A mismatch stops `run_analysis2.py` before it writes. With the file absent, the check is skipped and the analysis finishes.
+and writes:
+
+- `figures/poster_charge_map_1N4R.png`
+- `figures/poster_charge_map_1N4R.pdf`
+
+## Use your own protein
+
+Edit the CONFIG block at the top of `scripts/poster_charge_profile.py`.
+
+1. Point `TAU_FASTA` at your FASTA file, and set `TAU_NAME` to the label you want on the axis.
+2. Set `WINDOW` to the number of residues summed in each window.
+3. Edit `STATES`, or the `KXGS_SITES` and `PAD12_SITES` lists those states use. A site is a pair such as `("S233", "phospho")`, `("T152", "asp")`, or `("K40", "acetyl")`. The letter is checked against your sequence. The number is a 1-based position in that FASTA. An empty site list leaves a row with no marks.
+4. Set `TAU_DOMAINS` to the colored blocks on the domain bar. Set `TAU_SHADE` to an inclusive span to highlight, or to `None` to leave the highlight out. `TAU_DOMAINS = []` omits the blocks.
+5. Point `COMPARE_FASTA` at a second sequence, and set `COMPARE_SLICE` to the inclusive residue range to plot. Set `COMPARE_FASTA = None` to draw one protein.
+6. Replace `TITLE`, and clear `NOTES`, when those sentences no longer describe your sequences. `PHOSPHO_CHARGE`, `ASP_CHARGE`, and `HIS_CHARGE` set the modified-residue charges and the histidine charge.
+
+The bundled tau file is 1N4R. It lacks the 29-residue N2 insert of 2N4R (2N4R residues 74-102), so a 2N4R position after 102 is 29 lower in this file. The sites in the CONFIG block are already in 1N4R coordinates.
 
 ## Citation and contact
 
 These calculations support Jack Tiller's ISP 2026 poster. A companion app for the same project is at <https://jacktiller.github.io/tau-pore/>.
 
-Sequence charge decoration follows Sawle and Ghosh, *J. Chem. Phys.* 143:085101 (2015). Kappa, FCR, and NCPR follow Das and Pappu, *Proc. Natl. Acad. Sci. U.S.A.* 110:13392-13397 (2013). The published tau net charges, the TauRD window (residues 244-372), and the 8-residue window follow Diez et al., *Int. J. Mol. Sci.* 23:3495 (2022). The twelve aspartate sites follow Lövestam et al., *eLife* 14:RP104778. The Nup98 FG boundary (residues 1-498) follows Eftekharzadeh et al., *Neuron* 99:925-940 (2018).
+The 8-residue window follows Diez et al., *Int. J. Mol. Sci.* 23:3495 (2022). The twelve aspartate sites follow Lövestam et al., *eLife* 14:RP104778. The Nup98 FG boundary, residues 1-498, follows Eftekharzadeh et al., *Neuron* 99:925-940 (2018).
