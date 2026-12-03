@@ -1,0 +1,56 @@
+{
+  "description": "Human tau CNS isoform sequences used in this analysis",
+  "uniprot_entry": "P10636 (MAPT_HUMAN)",
+  "api": "https://rest.uniprot.org/uniprotkb/{accession}.fasta",
+  "fetched_utc": "2026-10-23T17:03:10+00:00",
+  "numbering_reference": "2N4R",
+  "excluded_isoforms": {
+    "P10636-1": "PNS-tau, 758 aa - not a CNS isoform",
+    "P10636-3": "Tau-A, 316 aa - not one of the six CNS isoforms",
+    "P10636-9": "Tau-G, 776 aa - not a CNS isoform"
+  },
+  "isoforms": {
+    "0N3R": {
+      "accession": "P10636-2",
+      "header": "sp|P10636-2|TAU_HUMAN Isoform Fetal-tau of Microtubule-associated protein tau OS=Homo sapiens OX=9606 GN=MAPT",
+      "length": 352,
+      "expected_length": 352,
+      "source_url": "https://rest.uniprot.org/uniprotkb/P10636-2.fasta"
+    },
+    "1N3R": {
+      "accession": "P10636-4",
+      "header": "sp|P10636-4|TAU_HUMAN Isoform Tau-B of Microtubule-associated protein tau OS=Homo sapiens OX=9606 GN=MAPT",
+      "length": 381,
+      "expected_length": 381,
+      "source_url": "https://rest.uniprot.org/uniprotkb/P10636-4.fasta"
+    },
+    "2N3R": {
+      "accession": "P10636-5",
+      "header": "sp|P10636-5|TAU_HUMAN Isoform Tau-C of Microtubule-associated protein tau OS=Homo sapiens OX=9606 GN=MAPT",
+      "length": 410,
+      "expected_length": 410,
+      "source_url": "https://rest.uniprot.org/uniprotkb/P10636-5.fasta"
+    },
+    "0N4R": {
+      "accession": "P10636-6",
+      "header": "sp|P10636-6|TAU_HUMAN Isoform Tau-D of Microtubule-associated protein tau OS=Homo sapiens OX=9606 GN=MAPT",
+      "length": 383,
+      "expected_length": 383,
+      "source_url": "https://rest.uniprot.org/uniprotkb/P10636-6.fasta"
+    },
+    "1N4R": {
+      "accession": "P10636-7",
+      "header": "sp|P10636-7|TAU_HUMAN Isoform Tau-E of Microtubule-associated protein tau OS=Homo sapiens OX=9606 GN=MAPT",
+      "length": 412,
+      "expected_length": 412,
+      "source_url": "https://rest.uniprot.org/uniprotkb/P10636-7.fasta"
+    },
+    "2N4R": {
+      "accession": "P10636-8",
+      "header": "sp|P10636-8|TAU_HUMAN Isoform Tau-F of Microtubule-associated protein tau OS=Homo sapiens OX=9606 GN=MAPT",
+      "length": 441,
+      "expected_length": 441,
+      "source_url": "https://rest.uniprot.org/uniprotkb/P10636-8.fasta"
+    }
+  }
+}
